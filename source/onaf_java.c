@@ -116,8 +116,25 @@ static jvalue f_ms_context(JObj *self, const JField *f) {
   return jv_l(jni_retain(g_activity));
 }
 
+/* android.os.Build: the runner reads MANUFACTURER after "Entering main loop"
+ * and strupr()s it (a null crashed it, hardware 2026-11-01) to compare it
+ * with "AMAZON". The same device as OsGetInfo's. */
+#define BUILD "android/os/Build"
+#define BUILD_VERSION "android/os/Build$VERSION"
+
 const JFieldDef jni_field_defs[] = {
     {ONAF_RJNI, "ms_context", f_ms_context, 0, NULL},
+    {BUILD, "MANUFACTURER", NULL, 0, "Nintendo"},
+    {BUILD, "BRAND", NULL, 0, "Nintendo"},
+    {BUILD, "MODEL", NULL, 0, "Switch"},
+    {BUILD, "DEVICE", NULL, 0, "nx"},
+    {BUILD, "PRODUCT", NULL, 0, "nx"},
+    {BUILD, "BOARD", NULL, 0, "nx"},
+    {BUILD, "HARDWARE", NULL, 0, "nx"},
+    {BUILD, "CPU_ABI", NULL, 0, "armeabi-v7a"},
+    {BUILD, "CPU_ABI2", NULL, 0, "armeabi"},
+    {BUILD_VERSION, "SDK_INT", NULL, 28, NULL},
+    {BUILD_VERSION, "RELEASE", NULL, 0, "9"},
     {NULL, NULL, NULL, 0, NULL},
 };
 
