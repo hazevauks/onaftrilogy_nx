@@ -82,7 +82,10 @@ static int g_started; /* Startup done: Process may run */
 uint64_t dcr_boot_frames(void) { return dcr_gl_frames(); }
 
 /* ---------------------------------------------------------------- EGL */
-static void egl_up(void) {
+/* Once: the picker makes it, the game keeps it. */
+void onaf_egl_up(void) {
+  if (g_dpy)
+    return;
   dcr_window_size(&g_w, &g_h);
   g_dpy = b_eglGetDisplay(NULL);
   fEGLint maj = 0, min = 0, n = 0;
@@ -108,6 +111,13 @@ static void egl_up(void) {
   b_eglSwapInterval(g_dpy, 1);
   debugPrintf("[game] EGL %d.%d: OpenGL ES 2 on the window, %dx%d\n", (int)maj, (int)min, g_w, g_h);
 }
+
+void onaf_window(int *w, int *h) {
+  *w = g_w;
+  *h = g_h;
+}
+
+void onaf_present(void) { b_eglSwapBuffers(g_dpy, g_surf); }
 
 static void egl_down(void) {
   if (!g_dpy)
@@ -227,7 +237,7 @@ void onaf_game_run(void) {
   snprintf(dir, sizeof dir, "sdmc:%s", onaf_save_dir());
   mkdir(dir, 0777);
 
-  egl_up();
+  onaf_egl_up();
   onaf_java_init();
   hidInitializeTouchScreen();
 

@@ -14,3 +14,6 @@ TARGET               := onaftrilogy_nx
 PORT_NPDM_PROGRAM_ID := 0x01000000000010F5
 PORT_NPDM_VERSION    := 0.1.0
 include runtime/runtime.mk
+
+# The picker's covers, built in by .incbin (source/onaf_art.S)
+$(BUILD)/onaf_art.o: art/onaf1.rgba art/onaf2.rgba art/onaf3.rgba

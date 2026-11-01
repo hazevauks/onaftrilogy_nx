@@ -21,8 +21,8 @@ const DcrConfig *dcr_config(void) { return &g_cfg; }
 
 static const CfgOpt k_opts[] = {
     {"games", "start", "0",
-     "Which game starts: 1, 2 or 3 (One Night at Flumpty's 1, 2, 3), or 0 for\n"
-     "# the first one whose APK is in this folder. (Until the game picker is in.)",
+     "0: the game picker at every start. 1, 2 or 3: that game starts at once\n"
+     "# (One Night at Flumpty's 1, 2, 3), without the picker.",
      CFG_INT, NULL, &g_cfg.game, 0, 3},
     CFG_ROW_RESOLUTION("auto",
                        "Rendering resolution: 720, 1080 or auto (1080 if docked when the game\n"

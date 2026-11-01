@@ -7,8 +7,8 @@
  * chosen game's APK is put in its place, so the manifest check, the setup
  * (its libraries) and the APK cache all follow the chosen game.
  *
- * The choice, until the picker is in: config.ini's [games] start, else the
- * first game found. MIT.
+ * The choice: the picker (onaf_picker.c), or config.ini's [games] start
+ * when it names a game whose APK is here. MIT.
  */
 #include <stdio.h>
 #include <string.h>
@@ -52,18 +52,18 @@ int port_after_apk_find(void) {
     fatal_error("No APK of One Night at Flumpty's 1, 2 or 3 in %s\n(found: %s).\n\n%s", dcr_game_root(),
                 dcr_apk_summary(), port_apk_help());
 
-  int pick = -1;
+  int pick = -1, have[ONAF_GAMES];
+  for (int i = 0; i < ONAF_GAMES; i++)
+    have[i] = dcr_apk_role_path(i)[0] != 0;
   const int want = dcr_config()->game;
   if (want >= 1 && want <= ONAF_GAMES) {
-    if (dcr_apk_role_path(want - 1)[0])
+    if (have[want - 1])
       pick = want - 1;
     else
-      debugPrintf("[games] config.ini asks for game %d, whose APK is not here: the first one found instead\n",
-                  want);
+      debugPrintf("[games] config.ini asks for game %d, whose APK is not here: the picker instead\n", want);
   }
-  for (int i = 0; pick < 0 && i < ONAF_GAMES; i++)
-    if (dcr_apk_role_path(i)[0])
-      pick = i;
+  if (pick < 0)
+    pick = onaf_picker_run(have);
 
   g_game = &g_onaf_games[pick];
   snprintf(g_apk, sizeof g_apk, "%s", dcr_apk_role_path(pick));

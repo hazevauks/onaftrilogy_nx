@@ -75,5 +75,15 @@ JObj *onaf_asset_buffer(const char *name);
 
 /* ---------------------------------------------------------- the game loop */
 void onaf_game_run(void);         /* onaf_run.c */
+/* The window's EGL context (made once: the picker's, then the game's), its
+ * size, and a present. */
+void onaf_egl_up(void);
+void onaf_window(int *w, int *h);
+void onaf_present(void);
+
+/* ---------------------------------------------------------- the picker */
+/* The covers (onaf_picker.c): the index of the game chosen, of those whose
+ * have[] is set. */
+int onaf_picker_run(const int have[ONAF_GAMES]);
 
 #endif /* ONAF_H */
