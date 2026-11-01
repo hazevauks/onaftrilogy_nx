@@ -110,7 +110,14 @@ const JMethodDef jni_method_defs[] = {
     {NULL, NULL, NULL, NULL},
 };
 
+/* RunnerJNILib.ms_context: the activity (RunnerJNILib.Init(Context)). */
+static jvalue f_ms_context(JObj *self, const JField *f) {
+  (void)self, (void)f;
+  return jv_l(jni_retain(g_activity));
+}
+
 const JFieldDef jni_field_defs[] = {
+    {ONAF_RJNI, "ms_context", f_ms_context, 0, NULL},
     {NULL, NULL, NULL, 0, NULL},
 };
 

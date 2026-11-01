@@ -50,6 +50,18 @@ From the games' `classes.dex` (`DemoRenderer.onDrawFrame` and friends):
   answers those whose default would be wrong (`UsingGL2`, `OsGetInfo`, the
   asset manager...). The rest are logged once in `debug.log` as unhandled.
 
+## Sound
+
+The runner's sound is OpenAL (built into libyoyo.so) with an OpenSL ES
+output, `ALCdevice_android`: it dlopens `libOpenSLES.so`, dlsyms the
+interface IDs, and asks `CreateAudioPlayer` for `SL_IID_VOLUME` as a
+required interface. The runtime's `opensles.c` has no volume interface, so
+the port carries its own copy of that file (`source/opensles.c`, from
+android32 6d28ef6) with `SLVolumeItf` added; the level and the mute apply
+to what the player plays. Without it the player was refused and the runner
+crashed on the null one in `ALCdevice_android::startPlayback` (first
+hardware run, ONAF 1). A change worth sending to android32.
+
 ## Design
 
 - **One program, one icon.** The 32-bit program (`onaftrilogy_nx.nsp`, in
