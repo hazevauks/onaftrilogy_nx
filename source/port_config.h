@@ -18,6 +18,19 @@
 #define PORT_BANNER   "onaftrilogy_nx: One Night at Flumpty's 1-3 (GameMaker runner 7.0.0.1, armeabi-v7a)"
 
 #define PORT_APK_DESC "One Night at Flumpty's 1, 2 or 3 (com.clickteam.onaf1, com.clickteam.onaf2, com.Clickteam.ONAF3; armeabi-v7a)"
+/* The APKs, by what is in them (any file names): one role per game, in the
+ * order of onaf_games.c's table, each optional (the games found are the
+ * games offered). All three hold the same runner, so the manifest's package
+ * tells them apart (the launcher, which reads no manifest, sees every one
+ * as the first). */
+#define ONAF_RUNNER_LIB (const char *const[]){"lib/armeabi-v7a/libyoyo.so", NULL}
+#define PORT_APK_ROLES                                                                              \
+  {.what = "One Night at Flumpty's", .need = ONAF_RUNNER_LIB, .package = "com.clickteam.onaf1",     \
+   .flags = RT_APK_OPTIONAL},                                                                       \
+  {.what = "One Night at Flumpty's 2", .need = ONAF_RUNNER_LIB, .package = "com.clickteam.onaf2",   \
+   .flags = RT_APK_OPTIONAL},                                                                       \
+  {.what = "One Night at Flumpty's 3", .need = ONAF_RUNNER_LIB, .package = "com.Clickteam.ONAF3",   \
+   .flags = RT_APK_OPTIONAL}
 #define PORT_LAUNCHER_BYLINE "by hazevauks (the Switch port); the games by Jonochrome"
 #define PORT_LAUNCHER_START_NOTE "(the first start unpacks the games' libraries from the APKs)"
 
