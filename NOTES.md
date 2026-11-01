@@ -24,9 +24,31 @@ Android runner (`com.yoyogames.runner.RunnerJNILib` and the
 ONAF 1 and 2 also have 64-bit libraries, but ONAF 3 does not, so the
 trilogy takes the 32-bit route for all three: one runtime, one picker.
 
-ONAF 3 uses Play Asset Delivery: from Google Play it is a base APK plus an
-asset-pack split that holds `game.droid` and the music. The port has to find
-both, or a single APK that holds everything.
+ONAF 3 is built with GameMaker's dynamic asset delivery (its manifest's
+meta-data `YYDynamicAssetDelivery = Yes`): its runner reads `game.droid` and
+the music through the AssetManager (`AAssetManager_fromJava` on
+`RunnerJNILib.GetAssetManager()`), not with its own zip code from the APK
+as ONAF 1 and 2 do. The single APK (Game Jolt) holds the asset pack's files
+stored, under `assets/assets/`; `game.droid` is read straight from the APK
+at its offset (`source/onaf_assets.c`). ONAF 1 and 2 hold theirs deflated
+under `assets/`, which their runner inflates itself.
+
+## The runner's Java side
+
+From the games' `classes.dex` (`DemoRenderer.onDrawFrame` and friends):
+
+- `DemoGLSurfaceView`: GLES 2 context, `RunnerJNILib.initGLFuncs(1)`.
+- `onDrawFrame`: `Startup(sourceDir, getFilesDir() + "/", package,
+  SleepMargin, UseDynamicAssetDelivery)` once (ONAF 1/2's Startup has no
+  last argument), then `Process(w, h, ax, ay, az, keypad, orientation,
+  refreshRate)` every frame: 0 = the game ended (`ExitApplication`), 2 =
+  `game_restart()` (Startup again). `canFlip()` false: Process again before
+  presenting.
+- Touch: `TouchEvent(action & 0xff, pointerId, x, y)`, 0 down, 1 up, 2 move.
+- `onPause` / `onResume`: `Pause(0)` / `Resume(0)`.
+- The runner calls back `RunnerJNILib`'s static methods; `source/onaf_java.c`
+  answers those whose default would be wrong (`UsingGL2`, `OsGetInfo`, the
+  asset manager...). The rest are logged once in `debug.log` as unhandled.
 
 ## Design
 
@@ -35,34 +57,34 @@ both, or a single APK that holds everything.
   games whose APK it found in colour, the others greyed with what is
   missing. A starts the game; the choice is remembered. GameMaker's runner
   is loaded only after the choice, so each game gets the whole memory.
-- **The APKs, by what is in them.** Up to four APK roles (the runtime's
-  limit is 4): ONAF 1, ONAF 2, ONAF 3, and ONAF 3's asset pack. Every role is
-  optional; the picker says what is missing. Since all three games hold the
-  same file names (`libyoyo.so`), a role is told apart by the package in its
-  manifest (a `check` callback, so that the launcher, which has no manifest
-  reader, tells them apart too).
+- **The APKs, by what is in them.** One APK role per game (`PORT_APK_ROLES`),
+  each optional; the games found are the games offered. All three hold the
+  same runner (`libyoyo.so`), so the manifest's package tells them apart.
+  The chosen game's APK takes role 0's place (`port_after_apk_find`), so the
+  runtime's setup and checks follow it. Its libraries are unpacked to the
+  game folder; choosing another game unpacks that one's (the `.setup` stamps
+  hold each file's CRC).
 - **One save folder per game.** `sd:/switch/onaftrilogy_nx/onaf1/`,
   `onaf2/`, `onaf3/`: the runner's save directory is ours to give
   (`RunnerJNILib.Startup`).
 - **Never loaded:** anything in an APK that is not the game's own runner
-  (`libyoyo.so`, `libc++_shared.so`, `liboboe.so`). Repacked APKs from
-  download sites carry extra libraries (one seen here: `libAPKMODY.so`);
-  they are ignored, and official Google Play APKs are what the port is made
-  for.
+  (`libyoyo.so`, `libc++_shared.so`, `liboboe.so`). Other libraries an APK
+  may carry (one seen here: `libAPKMODY.so`) are never unpacked or loaded.
 
 ## Roadmap
 
 1. **The raw port**
    1. The repository, the launcher (ONAF Trilogy, hazevauks, its icon) and
-      the GitHub Actions build. *(started)*
+      the GitHub Actions build. *(done)*
    2. Loading the libraries: `libc++_shared.so` and `libyoyo.so` (and
-      `liboboe.so` for ONAF 3), their imports, their constructors.
+      `liboboe.so` for ONAF 3), their imports, their constructors. *(written,
+      untested on hardware)*
    3. The Java side: `RunnerJNILib`'s natives that the activity calls
       (`Startup`, `Process`, touch and key events) and the Java methods the
-      runner calls back.
-   4. Graphics (GLES 2 on Mesa), touch, audio (OpenSL ES / Oboe), files and
-      saves.
-   5. The picker.
+      runner calls back. *(first version written: the frame loop, touch)*
+   4. Graphics (GLES 2 on Mesa), audio (OpenSL ES / Oboe), files and saves:
+      from the hardware logs.
+   5. The picker (until then: `config.ini` `[games] start`).
 2. **Controls:** to be defined.
 3. **Features:** to be defined.
 

@@ -3,8 +3,8 @@
  * Macros only: the runtime's C files, its assembly and the launcher all read
  * this (runtime/source/rt_settings.h). What each setting does is next to its
  * default in the runtime; runtime/docs/ lists them all. Three games share one
- * program: what is per game (package, APK, save folder) is chosen in the
- * picker, at run time, not here. MIT.
+ * program: what is per game (package, APK, save folder) is chosen at run
+ * time (onaf_games.c), not here. MIT.
  */
 #ifndef PORT_CONFIG_H
 #define PORT_CONFIG_H
@@ -12,8 +12,8 @@
 /* ------------------------------------------------------------------ the games */
 #define PORT_TITLE    "ONAF Trilogy"
 #define PORT_NAME     "onaftrilogy_nx"
-/* the first game's: the runtime wants one package; each game's own is in the
- * picker's table */
+/* the first game's: the runtime wants one package; each game's own is in
+ * onaf_games.c's table */
 #define PORT_PACKAGE  "com.clickteam.onaf1"
 #define PORT_BANNER   "onaftrilogy_nx: One Night at Flumpty's 1-3 (GameMaker runner 7.0.0.1, armeabi-v7a)"
 
@@ -31,7 +31,13 @@
    .flags = RT_APK_OPTIONAL},                                                                       \
   {.what = "One Night at Flumpty's 3", .need = ONAF_RUNNER_LIB, .package = "com.Clickteam.ONAF3",   \
    .flags = RT_APK_OPTIONAL}
+
 #define PORT_LAUNCHER_BYLINE "by hazevauks (the Switch port); the games by Jonochrome"
 #define PORT_LAUNCHER_START_NOTE "(the first start unpacks the games' libraries from the APKs)"
+
+/* ------------------------------------------------------------------ sound */
+/* The runner's sound is OpenAL over OpenSL ES (ONAF 3's through Oboe, which
+ * takes OpenSL ES when there is no AAudio): opensles.c on audout. */
+#define RT_OPENSLES 1
 
 #endif
